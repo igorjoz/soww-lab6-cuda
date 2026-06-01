@@ -1,5 +1,7 @@
 NVCC=nvcc
-CUDAFLAGS=-arch=sm_35
+CUDAFLAGS?=-O3
+
+.PHONY: run clean
 
 ifeq (run,$(firstword $(MAKECMDGOALS)))
   # use the rest as arguments for "run"
@@ -12,8 +14,8 @@ endif
 main: cuda.cu
 	${NVCC} ${CUDAFLAGS} $< -o cuda
 
-run:
+run: main
 	./cuda $(RUN_ARGS)
 
 clean:
-	rm cuda
+	rm -f cuda
