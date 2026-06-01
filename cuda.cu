@@ -1,9 +1,7 @@
 #include "utility.h"
 #include <cuda_runtime.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <sys/time.h>
-#include "numgen.c"
 
 #define THREADS_PER_BLOCK 256
 
@@ -33,33 +31,12 @@ __device__ int isPrime(unsigned long int value)
   return 1;
 }
 
-__device__ int isTwinPrime(unsigned long int value)
-{
-  if (!isPrime(value))
-  {
-    return 0;
-  }
-
-  if (value > 2 && isPrime(value - 2))
-  {
-    return 1;
-  }
-
-  if (isPrime(value + 2))
-  {
-    return 1;
-  }
-
-  return 0;
-}
-
-__global__ void countTwinPrimesKernel(const unsigned long int *numbers,
-                                      unsigned long long count,
+__global__ void countTwinPrimesKernel(unsigned long int limit,
                                       unsigned long long *result)
 {
-  unsigned long long index = blockIdx.x * blockDim.x + threadIdx.x;
+  unsigned long int value = blockIdx.x * blockDim.x + threadIdx.x + 1;
 
-  if (index < count && isTwinPrime(numbers[index]))
+  if (value + 2 <= limit && isPrime(value) && isPrime(value + 2))
   {
     atomicAdd(result, 1);
   }
@@ -71,38 +48,28 @@ int main(int argc, char **argv)
   parseArgs(&ins__args, &argc, argv);
 
   long inputArgument = ins__args.arg;
-  unsigned long long count = (unsigned long long)inputArgument;
-  unsigned long int *numbers = (unsigned long int *)malloc((size_t)count * sizeof(unsigned long int));
+  unsigned long int limit = (unsigned long int)inputArgument;
+  int blocks = (int)((limit + THREADS_PER_BLOCK - 1) / THREADS_PER_BLOCK);
 
-  numgen((unsigned int)count, numbers);
-
-  int blocks = (int)((count + THREADS_PER_BLOCK - 1) / THREADS_PER_BLOCK);
-
-  unsigned long int *deviceNumbers = NULL;
   unsigned long long *deviceResult = NULL;
   unsigned long long twinPrimeCount = 0;
 
   struct timeval ins__tstart, ins__tstop;
   gettimeofday(&ins__tstart, NULL);
 
-  cudaMalloc((void **)&deviceNumbers, (size_t)count * sizeof(unsigned long int));
   cudaMalloc((void **)&deviceResult, sizeof(unsigned long long));
-  cudaMemcpy(deviceNumbers, numbers, (size_t)count * sizeof(unsigned long int),
-             cudaMemcpyHostToDevice);
   cudaMemset(deviceResult, 0, sizeof(unsigned long long));
 
-  countTwinPrimesKernel<<<blocks, THREADS_PER_BLOCK>>>(deviceNumbers, count, deviceResult);
+  countTwinPrimesKernel<<<blocks, THREADS_PER_BLOCK>>>(limit, deviceResult);
   cudaMemcpy(&twinPrimeCount, deviceResult, sizeof(unsigned long long),
              cudaMemcpyDeviceToHost);
 
   gettimeofday(&ins__tstop, NULL);
 
-  printf("Twin prime numbers: %llu\n", twinPrimeCount);
+  printf("Twin prime pairs: %llu\n", twinPrimeCount);
   ins__printtime(&ins__tstart, &ins__tstop, ins__args.marker);
 
   cudaFree(deviceResult);
-  cudaFree(deviceNumbers);
-  free(numbers);
 
-  return EXIT_SUCCESS;
+  return 0;
 }

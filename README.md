@@ -1,6 +1,6 @@
 # Laboratory 6: CUDA twin prime counter
 
-Program generuje tablice `unsigned long` za pomoca dostarczonego generatora i zlicza na GPU te elementy, ktore sa liczbami pierwszymi blizniaczymi. Element `n` jest liczony, gdy `n` jest pierwsze oraz `n - 2` albo `n + 2` tez jest pierwsze.
+Program zlicza na GPU pary liczb pierwszych blizniaczych w zakresie od `1` do `N`. Para jest liczona, gdy obie liczby `p` oraz `p + 2` sa pierwsze i mieszcza sie w zadanym zakresie.
 
 ## Uruchomienie na Linuxie w laboratorium
 
@@ -12,7 +12,7 @@ Program generuje tablice `unsigned long` za pomoca dostarczonego generatora i zl
    cd ~/soww-lab6-cuda
    ```
 
-   Jezeli projekt jest w innym miejscu, wejdz do tego katalogu. W katalogu powinny byc pliki `cuda.cu`, `Makefile`, `utility.h`, `numgen.c` i `numgen.h`.
+   Jezeli projekt jest w innym miejscu, wejdz do tego katalogu. Do uruchomienia tej wersji potrzebne sa pliki `cuda.cu`, `Makefile` i `utility.h`.
 
 3. Sprawdz, czy kompilator CUDA jest dostepny:
 
@@ -61,9 +61,9 @@ Program generuje tablice `unsigned long` za pomoca dostarczonego generatora i zl
    make run 100000 Lab6
    ```
 
-   Pierwszy argument to rozmiar generowanej tablicy, a drugi to marker wypisywany przy czasie wykonania.
+   Pierwszy argument to gorna granica sprawdzanego zakresu, a drugi to marker wypisywany przy czasie wykonania.
 
-   Mozesz podstawic inny rozmiar tablicy, np.:
+   Mozesz podstawic inna gorna granice zakresu, np.:
 
    ```bash
    make run 1000 Lab6
@@ -73,7 +73,7 @@ Program generuje tablice `unsigned long` za pomoca dostarczonego generatora i zl
 7. Przykladowy wynik ma postac:
 
    ```text
-   Twin prime numbers: 1234
+   Twin prime pairs: 1234
 
    Lab6: Execution time = 56789 microseconds
    ```
